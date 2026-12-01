@@ -1,0 +1,63 @@
+== rare: caption-first 16k
+a photo of a young man with a bald head          {"all": 0.734, "gender": 1.0, "age": 0.781, "hair": 0.953}
+a photo of a young woman with gray hair          {"all": 0.0, "gender": 1.0, "age": 0.172, "hair": 0.125}
+a photo of an older woman wearing a hat          {"all": 0.438, "gender": 1.0, "age": 0.438, "hat": 1.0}
+a photo of a man with blond hair                 {"all": 0.719, "gender": 1.0, "hair": 0.719}
+a photo of a woman with glasses                  {"all": 1.0, "gender": 1.0, "glasses": 1.0}
+a photo of a smiling young man with gray hair    {"all": 0.0, "expression": 1.0, "gender": 1.0, "age": 0.016, "hair": 0.766}
+== unprompted: runs/celeba/ckpt.pt
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.004,
+  "model glasses rate": 0.009,
+  "hat rate gap (model - data)": -0.030025976973075998,
+  "glasses rate gap (model - data)": -0.08228216900701613
+ },
+ "w=3": {
+  "model hat rate": 0.002,
+  "model glasses rate": 0.01,
+  "hat rate gap (model - data)": -0.032025976973076,
+  "glasses rate gap (model - data)": -0.08128216900701611
+ }
+}
+== unprompted: runs/celeba_long/ckpt_step16000.pt
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.017,
+  "model glasses rate": 0.039,
+  "hat rate gap (model - data)": -0.017025976973076,
+  "glasses rate gap (model - data)": -0.05228216900701611
+ },
+ "w=3": {
+  "model hat rate": 0.002,
+  "model glasses rate": 0.008,
+  "hat rate gap (model - data)": -0.032025976973076,
+  "glasses rate gap (model - data)": -0.08328216900701613
+ }
+}
+== unprompted: runs/celeba_specfirst/ckpt.pt
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.009,
+  "model glasses rate": 0.054,
+  "hat rate gap (model - data)": -0.025025976973076,
+  "glasses rate gap (model - data)": -0.037282169007016114
+ },
+ "w=3": {
+  "model hat rate": 0.002,
+  "model glasses rate": 0.061,
+  "hat rate gap (model - data)": -0.032025976973076,
+  "glasses rate gap (model - data)": -0.030282169007016115
+ }
+}
+== full eval: caption-first 16k
+real photos                {"gender": 0.984, "age": 0.89, "expression": 0.928, "hair": 0.727, "glasses": 0.974, "hat": 0.946, "beard": 0.895, "all_facets": 0.636, "hat_when_asked": 0.795, "glasses_when_asked": 0.902, "fd_judge": 0.574}
+no guidance                {"gender": 0.956, "age": 0.822, "expression": 0.901, "hair": 0.568, "glasses": 0.921, "hat": 0.897, "beard": 0.764, "all_facets": 0.42, "hat_when_asked": 0.625, "glasses_when_asked": 0.773, "fd_judge": 13.196}
+cfg w=2                    {"gender": 0.993, "age": 0.91, "expression": 0.987, "hair": 0.861, "glasses": 0.991, "hat": 0.988, "beard": 0.913, "all_facets": 0.785, "hat_when_asked": 0.958, "glasses_when_asked": 0.981, "fd_judge": 19.087}
+cfg w=3                    {"gender": 0.997, "age": 0.946, "expression": 0.997, "hair": 0.904, "glasses": 0.996, "hat": 0.996, "beard": 0.935, "all_facets": 0.863, "hat_when_asked": 0.989, "glasses_when_asked": 0.992, "fd_judge": 25.339}

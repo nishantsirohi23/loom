@@ -1,0 +1,86 @@
+{
+  "ckpt": "runs/loomv2_40k/ckpt.pt",
+  "step": 40000,
+  "seeds": 2,
+  "n_prompts": 500,
+  "results": {
+    "real test photos (ceiling)": {
+      "gender": 0.984,
+      "age": 0.89,
+      "expression": 0.928,
+      "hair": 0.7269076305220884,
+      "glasses": 0.974,
+      "hat": 0.946,
+      "beard": 0.894927536231884,
+      "all_facets": 0.636,
+      "hat_when_asked": 0.7954545454545454,
+      "glasses_when_asked": 0.9015151515151515,
+      "fd_judge": 0.5737163740858477
+    },
+    "cfg w=2": {
+      "gender": 0.994,
+      "age": 0.918,
+      "expression": 0.993,
+      "hair": 0.8734939759036144,
+      "glasses": 0.993,
+      "hat": 0.985,
+      "beard": 0.9384057971014492,
+      "all_facets": 0.813,
+      "hat_when_asked": 0.946969696969697,
+      "glasses_when_asked": 0.9734848484848485,
+      "fd_judge": 18.287766024913054
+    },
+    "autoguidance w=1.5": {
+      "gender": 0.972,
+      "age": 0.864,
+      "expression": 0.91,
+      "hair": 0.606425702811245,
+      "glasses": 0.958,
+      "hat": 0.925,
+      "beard": 0.7971014492753623,
+      "all_facets": 0.488,
+      "hat_when_asked": 0.7310606060606061,
+      "glasses_when_asked": 0.8712121212121212,
+      "fd_judge": 12.20875674669145
+    },
+    "cfg w=1.5 + autoguidance w=1.5": {
+      "gender": 0.988,
+      "age": 0.902,
+      "expression": 0.968,
+      "hair": 0.8132530120481927,
+      "glasses": 0.986,
+      "hat": 0.965,
+      "beard": 0.8876811594202898,
+      "all_facets": 0.71,
+      "hat_when_asked": 0.8712121212121212,
+      "glasses_when_asked": 0.9545454545454546,
+      "fd_judge": 14.763635528379496
+    },
+    "cfg w=2 + autoguidance w=1.5": {
+      "gender": 0.994,
+      "age": 0.928,
+      "expression": 0.988,
+      "hair": 0.8795180722891567,
+      "glasses": 0.995,
+      "hat": 0.984,
+      "beard": 0.931159420289855,
+      "all_facets": 0.814,
+      "hat_when_asked": 0.9393939393939394,
+      "glasses_when_asked": 0.9810606060606061,
+      "fd_judge": 17.854814175028395
+    },
+    "cfg w=2.5 + autoguidance w=1.5": {
+      "gender": 0.994,
+      "age": 0.944,
+      "expression": 0.992,
+      "hair": 0.9116465863453815,
+      "glasses": 0.995,
+      "hat": 0.994,
+      "beard": 0.9365942028985508,
+      "all_facets": 0.856,
+      "hat_when_asked": 0.9772727272727273,
+      "glasses_when_asked": 0.9810606060606061,
+      "fd_judge": 20.50739360245433
+    }
+  }
+}

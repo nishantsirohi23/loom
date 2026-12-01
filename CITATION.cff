@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the technical report."
+title: "Loom and Weft: A Compact Flow-Matching Transformer and Routed Entity Conditioning for Compositional Image Generation"
+authors:
+  - family-names: Sirohi
+    given-names: Nishant
+date-released: 2026-12-02
+url: "https://github.com/nishantsirohi23/loom"
+license: MIT
+type: software

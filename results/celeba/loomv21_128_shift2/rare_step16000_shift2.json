@@ -1,0 +1,37 @@
+{
+  "a photo of a young man with a bald head": {
+    "all": 0.859375,
+    "gender": 1.0,
+    "age": 0.875,
+    "hair": 0.984375
+  },
+  "a photo of a young woman with gray hair": {
+    "all": 0.0,
+    "gender": 1.0,
+    "age": 0.375,
+    "hair": 0.015625
+  },
+  "a photo of an older woman wearing a hat": {
+    "all": 0.109375,
+    "gender": 1.0,
+    "age": 0.109375,
+    "hat": 1.0
+  },
+  "a photo of a man with blond hair": {
+    "all": 0.6875,
+    "gender": 1.0,
+    "hair": 0.6875
+  },
+  "a photo of a woman with glasses": {
+    "all": 0.984375,
+    "gender": 1.0,
+    "glasses": 0.984375
+  },
+  "a photo of a smiling young man with gray hair": {
+    "all": 0.0,
+    "expression": 1.0,
+    "gender": 1.0,
+    "age": 0.0,
+    "hair": 0.71875
+  }
+}

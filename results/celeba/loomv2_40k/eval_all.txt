@@ -1,0 +1,26 @@
+real photos                {"gender": 0.984, "age": 0.89, "expression": 0.928, "hair": 0.727, "glasses": 0.974, "hat": 0.946, "beard": 0.895, "all_facets": 0.636, "hat_when_asked": 0.795, "glasses_when_asked": 0.902, "fd_judge": 0.574}
+no guidance                {"gender": 0.976, "age": 0.851, "expression": 0.916, "hair": 0.608, "glasses": 0.953, "hat": 0.919, "beard": 0.795, "all_facets": 0.48, "hat_when_asked": 0.701, "glasses_when_asked": 0.856, "fd_judge": 11.919}
+cfg w=2                    {"gender": 0.994, "age": 0.918, "expression": 0.993, "hair": 0.873, "glasses": 0.993, "hat": 0.985, "beard": 0.938, "all_facets": 0.813, "hat_when_asked": 0.947, "glasses_when_asked": 0.973, "fd_judge": 18.288}
+cfg w=3                    {"gender": 0.996, "age": 0.943, "expression": 0.997, "hair": 0.92, "glasses": 0.995, "hat": 0.995, "beard": 0.969, "all_facets": 0.886, "hat_when_asked": 0.981, "glasses_when_asked": 0.981, "fd_judge": 23.28}
+a photo of a young man with a bald head          {"all": 0.969, "gender": 1.0, "age": 1.0, "hair": 0.969}
+a photo of a young woman with gray hair          {"all": 0.0, "gender": 1.0, "age": 0.766, "hair": 0.016}
+a photo of an older woman wearing a hat          {"all": 0.688, "gender": 0.984, "age": 0.703, "hat": 0.984}
+a photo of a man with blond hair                 {"all": 0.844, "gender": 1.0, "hair": 0.844}
+a photo of a woman with glasses                  {"all": 1.0, "gender": 1.0, "glasses": 1.0}
+a photo of a smiling young man with gray hair    {"all": 0.0, "expression": 1.0, "gender": 1.0, "age": 0.031, "hair": 0.578}
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.01,
+  "model glasses rate": 0.065,
+  "hat rate gap (model - data)": -0.024025976973076,
+  "glasses rate gap (model - data)": -0.026282169007016114
+ },
+ "w=3": {
+  "model hat rate": 0.005,
+  "model glasses rate": 0.05,
+  "hat rate gap (model - data)": -0.029025976973075997,
+  "glasses rate gap (model - data)": -0.04128216900701612
+ }
+}

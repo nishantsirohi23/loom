@@ -1,0 +1,16 @@
+{
+  "data hat rate": 0.034025976973076,
+  "data glasses rate": 0.09128216900701612,
+  "w=1": {
+    "model hat rate": 0.006,
+    "model glasses rate": 0.04,
+    "hat rate gap (model - data)": -0.028025976973076,
+    "glasses rate gap (model - data)": -0.05128216900701611
+  },
+  "w=3": {
+    "model hat rate": 0.012,
+    "model glasses rate": 0.081,
+    "hat rate gap (model - data)": -0.022025976973075997,
+    "glasses rate gap (model - data)": -0.010282169007016116
+  }
+}

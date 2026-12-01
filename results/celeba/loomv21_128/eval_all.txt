@@ -1,0 +1,26 @@
+real photos                {"gender": 0.984, "age": 0.89, "expression": 0.928, "hair": 0.727, "glasses": 0.974, "hat": 0.946, "beard": 0.895, "all_facets": 0.636, "hat_when_asked": 0.795, "glasses_when_asked": 0.902, "fd_judge": 0.574}
+no guidance                {"gender": 0.965, "age": 0.858, "expression": 0.915, "hair": 0.612, "glasses": 0.94, "hat": 0.924, "beard": 0.781, "all_facets": 0.493, "hat_when_asked": 0.72, "glasses_when_asked": 0.811, "fd_judge": 12.44}
+cfg w=2                    {"gender": 0.995, "age": 0.941, "expression": 0.99, "hair": 0.873, "glasses": 0.991, "hat": 0.991, "beard": 0.938, "all_facets": 0.832, "hat_when_asked": 0.973, "glasses_when_asked": 0.992, "fd_judge": 21.755}
+cfg w=3                    {"gender": 0.995, "age": 0.958, "expression": 0.994, "hair": 0.922, "glasses": 0.992, "hat": 0.997, "beard": 0.967, "all_facets": 0.893, "hat_when_asked": 0.996, "glasses_when_asked": 0.985, "fd_judge": 27.334}
+a photo of a young man with a bald head          {"all": 0.922, "gender": 1.0, "age": 0.953, "hair": 0.969}
+a photo of a young woman with gray hair          {"all": 0.0, "gender": 1.0, "age": 0.219, "hair": 0.172}
+a photo of an older woman wearing a hat          {"all": 0.516, "gender": 1.0, "age": 0.516, "hat": 1.0}
+a photo of a man with blond hair                 {"all": 0.797, "gender": 1.0, "hair": 0.797}
+a photo of a woman with glasses                  {"all": 1.0, "gender": 1.0, "glasses": 1.0}
+a photo of a smiling young man with gray hair    {"all": 0.0, "expression": 1.0, "gender": 1.0, "age": 0.0, "hair": 0.891}
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.006,
+  "model glasses rate": 0.061,
+  "hat rate gap (model - data)": -0.028025976973076,
+  "glasses rate gap (model - data)": -0.030282169007016115
+ },
+ "w=3": {
+  "model hat rate": 0.009,
+  "model glasses rate": 0.11,
+  "hat rate gap (model - data)": -0.025025976973076,
+  "glasses rate gap (model - data)": 0.018717830992983884
+ }
+}

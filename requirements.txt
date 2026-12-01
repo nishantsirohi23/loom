@@ -1,0 +1,10 @@
+# Versions used for the reported experiments (Python 3.12)
+torch                 # tested with 2.14.1 (Apple MPS); CUDA builds on Colab and an H200
+numpy                 # tested with 2.5.4
+pillow                # tested with 13.0.0
+scipy                 # tested with 1.18.1
+pyarrow               # CelebA / ImageNet parquet files; tested with 26.0.0
+pytorch-fid           # FID on CelebA; tested with 0.3.0
+huggingface-hub       # dataset downloads; tested with 1.33.0
+diffusers             # SD-VAE latents (ImageNet) and the Stable Diffusion 1.5 comparison; tested with 0.41.0
+transformers          # CLIP score on COCO; tested with 5.20.2

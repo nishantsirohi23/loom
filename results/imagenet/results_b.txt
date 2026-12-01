@@ -1,0 +1,4 @@
+ImageNet 256, class-conditional, B size, 400K steps, batch 256, no guidance, FID-50K (ADM evaluator)
+Published at 400K steps: SiT-B/2 33.0 ; SiT-B/2 + REPA 24.4
+loom_b_sde250: Inception Score: 55.83588409423828 FID: 25.756921317457568 sFID: 6.070801720263489 Precision: 0.57602 Recall: 0.6454 
+loom_b_ode50: Inception Score: 53.13323974609375 FID: 28.126542675810242 sFID: 6.166574927732995 Precision: 0.569 Recall: 0.6337 

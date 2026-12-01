@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\graphicspath{{figures/}}
+\newcommand{\pct}{\%}
+
+\title{\textbf{Loom and Weft:}\\[2pt] A Compact Flow-Matching Transformer and Routed Entity Conditioning\\ for Compositional Image Generation}
+\author{Nishant Sirohi\\[2pt]\small Code: \url{https://github.com/nishantsirohi23/loom}}
+\date{Technical report, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \emph{Loom}, a single-stream flow-matching transformer for image generation written from scratch in PyTorch. Loom combines clean-image ($x$) prediction with a velocity-space loss, logit-normal timestep sampling, joint attention over condition and image tokens, shared adaptive normalisation, 2D rotary positions, QK-normalisation and SwiGLU. Under an identical protocol on class-conditional ImageNet $256\times256$ (400K steps, batch 256, no guidance, FID-50K with the ADM evaluator), Loom-S reaches an FID of 49.8 against 58.9 for our SiT-S/2 reproduction (57.6 published) while using 30\pct{} fewer parameters, and Loom-B reaches 25.8 against the published 33.0 of SiT-B/2, close to SiT-B/2 with representation alignment (24.4) without any pretrained encoder. We then study text conditioning on small, controlled benchmarks with programmatic grading. On CelebA $64\times64$ with attribute captions, sampling captions first and images second raises accuracy on a rare attribute combination from 15.6\pct{} to 73.4\pct{} at equal training cost. We introduce \emph{Weft}, in which each entity phrase of a prompt is encoded separately and image tokens compete for the phrases through a learned routing bias in attention. On a synthetic multi-object benchmark with colour-shape pairs held out of training, Weft reaches $88.3\pm2.3\pct$ on held-out pairs over four seeds, against $71.3\pm13.1\pct$ for Loom and $81.2\pm5.8\pct$ for an ablation without routing. The baseline's variance comes from runs that fail almost completely on individual held-out pairs, which Weft did not do in any run. The Weft results are preliminary: they did not meet our pre-registered decision rule, and a pre-registered replication has not been completed. We release code, evaluation tools, raw results and a log of ten ideas that did not work.
+\end{abstract}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{imagenet_loom_s_and_b.jpg}
+  \caption{Class-conditional ImageNet $256\times256$ samples after 400K training steps. Rows 1-2: Loom-S (23M parameters) without guidance and with classifier-free guidance ($w=4$). Rows 3-4: Loom-B (91M). Same classes and noise in every row.}
+  \label{fig:teaser}
+\end{figure}
+
+\section{Introduction}
+
+Modern text-to-image models draw most of their quality from scale: large transformers, billions of captioned images and extensive post-training. Their prompt-following, however, still fails in characteristic ways. Attributes attach to the wrong object, requested objects go missing as prompts grow longer, and combinations that are rare in the training data are replaced by common ones. These failures are hard to study at production scale, where each experiment is expensive and automatic graders are themselves unreliable.
+
+This report takes the opposite approach. We build every component from scratch, train models of 9M to 91M parameters, and evaluate them on benchmarks where the right answer is known and can be checked by a program. It makes three contributions.
+
+\begin{enumerate}
+  \item \textbf{Loom}, a compact flow-matching transformer recipe (Section~\ref{sec:loom}). On ImageNet $256\times256$ under the protocol of SiT~\cite{ma2024sit} it improves FID by 15\pct{} at S size and 22\pct{} at B size with 30\pct{} fewer parameters (Section~\ref{sec:imagenet}). Each ingredient is known; the result validates the combination, not a new component.
+  \item \textbf{A controlled study of text conditioning} on faces (Section~\ref{sec:faces}): caption-first data sampling for rare attribute combinations, the guidance trade-off, few-step conversion by teacher trajectories, and several negative results, including a case where an automatic judge misread an external model's images.
+  \item \textbf{Weft}, routed entity conditioning (Section~\ref{sec:weft}), with preliminary evidence on a synthetic benchmark that it makes generalisation to unseen attribute combinations more reliable across training runs. We report the evidence together with the pre-registered rule it has not yet met.
+\end{enumerate}
+
+\section{Related work}
+
+\paragraph{Flow matching and diffusion transformers.} Flow matching and rectified flow~\cite{lipman2023flow,liu2023rectified} learn a velocity field along straight paths between noise and data. DiT~\cite{peebles2023dit} and SiT~\cite{ma2024sit} established transformer backbones on ImageNet latents~\cite{rombach2022ldm}; U-ViT~\cite{bao2023uvit} treats all inputs as tokens; SD3~\cite{esser2024sd3} introduced logit-normal timestep sampling and joint text-image attention; PixArt-$\alpha$~\cite{chen2023pixart} shares one adaptive-normalisation MLP across blocks; JiT~\cite{li2025jit} argues for predicting the clean image. REPA~\cite{yu2025repa} speeds up training by aligning internal features with a pretrained vision encoder. Loom combines several of these ingredients without an external encoder.
+
+\paragraph{Guidance.} Classifier-free guidance~\cite{ho2022cfg} trades sample diversity and realism for condition adherence. Limited-interval guidance~\cite{kynkaanniemi2024interval} and autoguidance~\cite{karras2024autoguidance} reduce this cost; neither gave us a measurable gain (Section~\ref{sec:negative}).
+
+\paragraph{Compositional generation.} Composable Diffusion~\cite{liu2022composable} sums per-concept scores; Structured Diffusion Guidance~\cite{feng2023structured} encodes noun phrases separately at inference time; Attend-and-Excite~\cite{chefer2023attend} and linguistic binding~\cite{rassin2023syngen} adjust cross-attention at inference; TokenCompose~\cite{wang2024tokencompose} supervises attention with segmentation masks during training. Slot Attention~\cite{locatello2020slot} and slot-conditioned diffusion~\cite{jiang2023lsd,wu2023slotdiffusion} use competition between slots inferred from images. Okawa et al.~\cite{okawa2023compositional} study compositional abilities on synthetic data, and Bradley~\cite{bradley2026locality} shows that compositional and length generalisation coincide with \emph{local} conditional scores, imposing locality from ground-truth object positions. Weft learns a form of this locality from text alone. Concept-level balancing of training data~\cite{shi2025imba,ghosh2025cabs} is close to our caption-first sampling.
+
+\section{Loom}
+\label{sec:loom}
+
+\paragraph{Objective.} With data $x$, noise $\epsilon\sim\mathcal N(0,I)$ and $t\in[0,1]$ ($t=1$ is pure noise), the training input is $x_t=(1-t)\,x+t\,\epsilon$, with $t$ drawn from a logit-normal distribution~\cite{esser2024sd3}. The network predicts the clean image $\hat x=f_\theta(x_t,t,c)$~\cite{li2025jit} and is trained with the velocity-space loss
+\begin{equation}
+  \mathcal L=\mathbb E\left[\frac{\lVert \hat x-x\rVert^2}{\max(t,0.05)^2}\right],
+\end{equation}
+which equals the error of the implied velocity $\hat v=(x_t-\hat x)/t$ against $v=\epsilon-x$. Sampling integrates the probability-flow ODE with Euler steps $x_s=\tfrac{s}{t}x_t+(1-\tfrac{s}{t})\hat x$, or the matching SDE. Classifier-free guidance is applied to $\hat x$: $\hat x_w=\hat x_\varnothing+w(\hat x_c-\hat x_\varnothing)$, with the condition dropped for 10\pct{} of training examples.
+
+\paragraph{Network.} Condition tokens (a class token, or text tokens from a two-layer bidirectional refiner) are concatenated with image patch tokens and processed by a stack of joint self-attention blocks (single stream). Each block uses RMSNorm, QK-RMSNorm~\cite{dehghani2023vit22b}, a SwiGLU MLP~\cite{shazeer2020glu}, and 2D rotary positions~\cite{su2021rope} for image tokens, with condition tokens placed on the diagonal after the grid. Modulation is adaLN-single~\cite{chen2023pixart}: one MLP maps the timestep embedding to shift, scale and gate vectors shared by all blocks, and each block learns only a small offset table, with zero-initialised gates and output head. The patch embedding passes through a low-rank bottleneck. Sharing the modulation MLP is why Loom has 30\pct{} fewer parameters than SiT at the same width, depth and number of heads.
+
+\section{Class-conditional ImageNet}
+\label{sec:imagenet}
+
+\paragraph{Protocol.} Both models use the same pipeline: SD-VAE (ft-EMA) latents of the ADM centre crop and its mirror image, with a fresh posterior sample each step; 400K steps at batch 256; AdamW with learning rate $10^{-4}$; EMA 0.9999; 10\pct{} label dropout; one NVIDIA H200. SiT-S/2 is our re-implementation (DiT blocks, velocity objective, uniform $t$). Loom-S has the same width, depth and heads (384, 12, 6) and uses logit-normal$(0,1)$ timesteps and $x$-prediction. All numbers use 50K samples without guidance, scored (FID~\cite{heusel2017fid}, sFID, Inception Score, precision and recall) with the official ADM evaluator~\cite{dhariwal2021adm} against its reference batch.
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lrlrrrrr}
+    \toprule
+    Model & Params & Sampler & FID$\downarrow$ & sFID$\downarrow$ & IS$\uparrow$ & Prec.$\uparrow$ & Rec.$\uparrow$ \\
+    \midrule
+    SiT-S/2, published~\cite{ma2024sit} & 33M & SDE 250 & 57.6 & & & & \\
+    SiT-S/2, ours & 32.9M & SDE 250 & 58.85 & 9.53 & 24.28 & 0.402 & 0.602 \\
+    \textbf{Loom-S} & 23.1M & SDE 250 & \textbf{49.85} & \textbf{8.42} & \textbf{28.07} & 0.445 & \textbf{0.617} \\
+    Loom-S & 23.1M & ODE 50 & 52.27 & 8.55 & 27.37 & \textbf{0.449} & 0.604 \\
+    \midrule
+    SiT-B/2, published~\cite{ma2024sit} & 130M & SDE 250 & 33.0 & & & & \\
+    SiT-B/2 + REPA, published~\cite{yu2025repa} & 130M & SDE 250 & 24.4 & & & & \\
+    \textbf{Loom-B} & 91.3M & SDE 250 & 25.76 & 6.07 & 55.84 & 0.576 & 0.645 \\
+    Loom-B & 91.3M & ODE 50 & 28.13 & 6.17 & 53.13 & 0.569 & 0.634 \\
+    \bottomrule
+  \end{tabular}
+  \caption{ImageNet $256\times256$, 400K steps, batch 256, no guidance, FID-50K. REPA additionally aligns features with a pretrained DINOv2 encoder. Parameter counts for published models are those of the corresponding architectures.}
+  \label{tab:imagenet}
+\end{table}
+
+\paragraph{Results.} Our SiT-S/2 lands within 1.3 FID of the published number, which checks the data, autoencoder, sampler and evaluator. Loom-S improves FID by 9.0 (15\pct{}) at the same steps and batch, and its 50-step ODE sampler also beats the baseline's 250-step SDE. The gap was already present at 100K steps (FID-10K 77.8 against 90.9). At B size we compare with published numbers rather than retraining SiT-B/2: Loom-B improves on SiT-B/2 by 7.2 FID (22\pct{}) and comes within 1.4 FID of REPA, whose alignment loss is orthogonal to the Loom changes. Loom-S is about 9\pct{} slower per step (5,920 against 6,520 images per second on the H200). Each model was trained once, and the gain has not been attributed to individual components.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{imagenet_s_sit_vs_loom.jpg}
+  \caption{SiT-S/2 (rows 1-2) and Loom-S (rows 3-4) at 400K steps, same classes and noise, without guidance and with guidance $w=4$.}
+  \label{fig:imagenet-s}
+\end{figure}
+
+\section{Text conditioning on faces}
+\label{sec:faces}
+
+\paragraph{Setup.} We train text-conditioned Loom models on CelebA~\cite{liu2015celeba} at $64\times64$. Captions are rendered from the 40 binary attributes by a small grammar (gender, age, expression, hair colour, glasses, hat, beard) with a random choice of which attributes to mention, giving a 36-word vocabulary learned from scratch. A test suite of 500 prompts is built from held-out faces (300 random, 100 with hats, 100 with glasses). An attribute classifier trained on CelebA serves as the judge: a prompt counts as correct when every stated attribute is recognised in the generated face, and realism is proxied by the Fr\'echet distance in the judge's feature space. On real held-out photos the judge reports 63.6\pct{} all-correct (label noise and ambiguity) and a distance of 0.57.
+
+\paragraph{Caption-first sampling.} Natural sampling draws an image and then a caption for it, so rare attribute combinations are rarely practised. Caption-first sampling draws a mention plan from a random image, rebalances the stated values with a capped inverse-frequency weight, and then draws an image uniformly from those matching the caption. For each caption, the images seen are an unbiased sample of the matching images, so $p(\text{image}\mid\text{caption})$ is unchanged and only the frequency of each caption changes. Table~\ref{tab:capfirst} compares it with natural sampling at equal cost (12M parameters, 16K steps).
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    & Natural sampling & Caption-first \\
+    \midrule
+    All attributes correct / distance, $w=1$ & 42.1\pct{} / 13.7 & 42.0\pct{} / 13.2 \\
+    All attributes correct / distance, $w=2$ & 73.7\pct{} / 20.2 & \textbf{78.5\pct{}} / \textbf{19.1} \\
+    All attributes correct / distance, $w=3$ & 82.5\pct{} / 26.3 & \textbf{86.3\pct{}} / \textbf{25.3} \\
+    \midrule
+    ``young man with a bald head'' (0.55\pct{} of photos) & 15.6\pct{} & \textbf{73.4\pct{}} \\
+    ``man with blond hair'' (0.85\pct{}) & 32.8\pct{} & \textbf{71.9\pct{}} \\
+    ``older woman wearing a hat'' (0.15\pct{}) & 40.6\pct{} & 43.8\pct{} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Caption-first against natural sampling, same model and training cost. Rare prompts: 64 samples each at $w=3$, judged correct when all stated attributes are recognised.}
+  \label{tab:capfirst}
+\end{table}
+
+Caption-first sampling moves the whole adherence-realism trade-off forward and fixes entangled combinations such as ``young'' with ``bald'', without the side effect of whole-image rebalancing, which also raises the base rate of attributes the prompt does not mention. Combinations with only tens of training photos (``young woman with gray hair'') remain unsolved, and the judge itself cannot recognise them on real photos.
+
+\paragraph{A larger model.} A 47.6M-parameter Loom trained for 300K steps at batch 128 (about 11 hours on one A100) reaches 54.1\pct{}, 80.0\pct{} and 87.4\pct{} all-correct at $w=1,2,3$, with distances 11.3, 17.0 and 20.9 (Figure~\ref{fig:faces}). Its prompt-free FID-50K is 6.27 (real held-out photos: 1.03), clearly behind unconditional models trained for this task (U-ViT-S/4: 2.87~\cite{bao2023uvit}). Generating from random real captions instead of the empty prompt gives an FID-10K of 6.06, so the gap is not mainly due to the weakly trained unconditional branch.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\linewidth]{celeba_showcase.jpg}
+  \caption{Text-conditioned Loom on CelebA $64\times64$ (12M parameters, caption-first sampling, 40K steps, $w=3$). Each row is one prompt.}
+  \label{fig:faces}
+\end{figure}
+
+\paragraph{Few-step conversion.} We convert a trained model into a few-step student by regressing jumps along the guided teacher's own ODE trajectories (teacher-trajectory flow-map distillation). Self-consistency training in the style of shortcut models~\cite{frans2024shortcut} collapsed to blurry images in our setting. With teacher targets, the student at 8 network calls matches the full model at 100 calls on adherence (82.3\pct{} against 81.3\pct{}, $w=2$) with slightly lower realism (distance 20.2 against 18.3); at 1 call it reaches 74.9\pct{}.
+
+\paragraph{Resolution.} Training the same 12M model at $128\times128$ (patch size 8, so the token count is unchanged) adds visible detail and slightly improves adherence (83.2\pct{} against 81.3\pct{} at $w=2$), but realism worsens (distance 21.8 against 18.3) and faces under hats warp. Shifting the timestep distribution towards noise, at sampling time or during training, did not fix this; the training-time shift was worse on every measure at 16K steps (75.2\pct{} to 63.2\pct{} at $w=2$). We attribute the problem to capacity: each token must now produce four times as many pixels.
+
+\paragraph{Judges fail out of domain.} On the same 500 prompts, Stable Diffusion 1.5~\cite{rombach2022ldm} scores only 42.0\pct{} all-correct by our judge. Inspecting the faces it marked wrong showed that about half were correct: the judge, trained on CelebA, misreads black-and-white photographs, children and different framings. Graded by eye on 110 prompts, the two models are close on attribute adherence, while Stable Diffusion is clearly more realistic. Comparisons with external models need a judge that was not trained on the benchmark's own distribution.
+
+\section{Weft: routed entity conditioning}
+\label{sec:weft}
+
+\subsection{Method}
+
+In a single-stream transformer every image token can read every text token, so information about one object can leak into another object's region, and a text encoder that mixes tokens already entangles phrases before they reach the image. Bradley~\cite{bradley2026locality} shows that compositional generalisation coincides with conditional scores in which each image region depends on few conditioners. Weft builds such locality into the architecture and learns it from the denoising loss alone.
+
+\paragraph{Units and pointers.} A caption is split into entity units $u_1,\dots,u_K$, one noun phrase each (``a small red circle''), and a skeleton $u_0$ that holds everything not tied to one entity, with each entity replaced by a pointer token. Every unit receives a pointer vector $r_k$ drawn from a fixed pool of random vectors and re-drawn for every training example; it is added to the unit's tokens and to its pointer in the skeleton. Pointers carry identity but no meaning, so relations in the skeleton can refer to entities without exposing their attributes. Units share rotary positions and all weights, so the model is invariant to their order and a prompt with more units than seen in training uses the same mechanism.
+
+\paragraph{Separate encoding.} The text refiner encodes each unit on its own: unit tokens attend only within their unit and to the skeleton, and the skeleton never attends to unit tokens.
+
+\paragraph{Routed attention.} In every block, each image token $i$ computes a competitive assignment over the units and a learned ``none'' option,
+\begin{equation}
+  g_{i}=\operatorname{softmax}_{k\in\{\varnothing,1,\dots,K\}}\left(\frac{s}{\sqrt{d_r}}\;\tilde q_i^{\top}\tilde k_k\right),\qquad
+  \tilde q_i=\mathrm{RMSNorm}(W_q h_i),\quad \tilde k_k=\mathrm{RMSNorm}\big(W_k\,\overline{h}_{u_k}\big),
+\end{equation}
+where $\overline{h}_{u_k}$ is the mean of unit $k$'s token features and $s$ is a learned scale. The assignment enters joint attention as a log-bias on the logits between image token $i$ and every token $j$ of unit $k$, in both directions:
+\begin{equation}
+  \ell_{i\to j}\leftarrow\ell_{i\to j}+\log g_{ik},\qquad \ell_{j\to i}\leftarrow\ell_{j\to i}+\log g_{ik}.
+\end{equation}
+Attention between tokens of different units is blocked, while image-to-image attention is unrestricted, which keeps layout and appearance globally consistent. An image token therefore reads a unit's attributes in proportion to how strongly that unit has claimed it. Routing adds about 3\pct{} parameters. Because attributes reach the image only through units, routing a token to the wrong unit starves it of the information it needs, so training alone pushes the router towards correct assignments. The locality is a strong inductive bias rather than a guarantee, since information can still spread through image-to-image attention.
+
+\subsection{Benchmark: MultiShape}
+
+Scenes contain distinct coloured shapes (7 colours, 3 shapes) on a $64\times64$ canvas, described by captions such as ``a red circle and a blue square and a green triangle''. Training uses 1-3 objects and never shows three colour-shape pairs (cyan square, purple triangle, yellow circle), although each colour and each shape appears often. The test suite has 300 prompts for each object count from 1 to 6 and 1,000 prompts of 2-3 objects containing at least one held-out pair. A program detects every object by palette matching and connected components and classifies its shape (99.6-100\pct{} accurate on exact renders); a prompt is correct only if exactly the requested objects appear. We compare Loom (8.8M parameters), \emph{units} (separate encoding and pointers without routing, 8.8M), Weft (9.1M) and a Composable Diffusion baseline~\cite{liu2022composable}. All models use width 256, depth 8, 4 heads and patch size 8, and are trained for 12K steps at batch 128 with guidance $w=3$ and 50 Euler steps at test time.
+
+\subsection{Results}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Prompt & Loom (5 seeds) & Units (4) & Weft (4) & Composable (5) \\
+    \midrule
+    1 object & $100.0\pm0.0$ & $100.0\pm0.0$ & $99.9\pm0.2$ & $34.9\pm3.4$ \\
+    2 objects & $96.1\pm1.4$ & $95.2\pm1.2$ & $93.2\pm2.7$ & $43.9\pm4.8$ \\
+    3 objects & $84.3\pm4.9$ & $86.2\pm2.8$ & $84.9\pm2.9$ & $28.5\pm2.9$ \\
+    4 objects & $68.9\pm3.8$ & $67.2\pm1.8$ & $63.5\pm2.6$ & $8.1\pm1.8$ \\
+    5 objects & $35.3\pm8.8$ & $40.3\pm1.9$ & $42.8\pm1.6$ & $1.0\pm0.7$ \\
+    6 objects & $13.1\pm7.8$ & $24.1\pm3.4$ & $26.7\pm3.9$ & $0.1\pm0.1$ \\
+    \midrule
+    Held-out pairs, $w=3$ & $71.3\pm13.1$ & $81.2\pm5.8$ & $\mathbf{88.3\pm2.3}$ & $6.8\pm3.4$ \\
+    Held-out pairs, $w=1$ & $51.2\pm16.9$ & $56.7\pm12.5$ & $\mathbf{78.8\pm5.8}$ & $1.3\pm0.5$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{MultiShape prompt-level accuracy (\pct{}, mean $\pm$ standard deviation over training seeds, $w=3$ unless stated). Training used 1-3 objects and no held-out pairs. Scoring the same checkpoint twice with different sampling noise varies held-out accuracy by under 1.1 points, so the spread is due to training. The Composable Diffusion baseline draws extra objects in most images and is not a fair comparison yet.}
+  \label{tab:weft}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{heldout_pairs.pdf}
+    \caption{Accuracy on each held-out pair, one point per training run and pair.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{length_generalisation.pdf}
+    \caption{Accuracy against the number of objects (mean $\pm$ SD over seeds).}
+  \end{subfigure}
+  \caption{Compositional and length generalisation on MultiShape ($w=3$).}
+  \label{fig:weft}
+\end{figure}
+
+\paragraph{Unseen combinations.} Weft scores highest on held-out pairs and, more noticeably, varies least between training runs (Table~\ref{tab:weft}). Figure~\ref{fig:weft}a shows why: Loom usually draws each held-out pair well (80-93\pct{}), but in 3 of 5 runs it fails almost completely on one pair (0.3-27\pct{}), drawing the new colour on a shape it saw with that colour. Which pair fails differs from run to run. The ablation without routing never falls below 50\pct{} but drops to 52-56\pct{} twice; Weft stays at 84\pct{} or above on every pair in every run. Our first experiment, a single seed, showed 82\pct{} for Weft against 8\pct{} for Loom; with more seeds the average gap shrank to 17 points, a reminder of how much a single training run can mislead.
+
+\paragraph{More objects than trained on.} Both models with separate phrase encoding degrade more slowly than Loom beyond the training range (Figure~\ref{fig:weft}b; at 6 objects $26.7\pct$ and $24.1\pct$ against $13.1\pct$), and routing adds little on top. Length generalisation in this setting therefore comes mainly from separate, position-shared encoding.
+
+\paragraph{Routing.} At $t\approx0.6$, the share of each detected object's tokens routed to that object's own unit is 76\pct{} for single objects, falling to 39\pct{} at 6 objects (55\pct{} on held-out pairs; 35\pct{} for a random assignment). The learned locality is soft, and whether sharper routing would help is open. Figure~\ref{fig:routing} shows samples with their routing maps.
+
+\paragraph{Status of the claim.} Before these runs we fixed a decision rule: Weft must beat the ablation by at least 10 points on held-out pairs, by more than twice the seed spread, over at least three seeds. Over four paired seeds the difference is $+7.1\pm7.1$ points, so the rule is not met. The reliability effect described above was noticed after looking at the data. We therefore pre-registered a replication on 12 fresh seeds per model with a one-sided Fisher exact test on the number of runs that collapse on at least one pair. That replication was started but not completed. Until it is, the reliability of Weft's compositional generalisation should be read as a hypothesis supported by exploratory evidence.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\linewidth]{weft_routing_samples.png}
+  \caption{Weft samples ($w=3$, one training seed). Under each image, every image token is coloured by the colour of the object whose unit it is routed to (black: no unit above 0.3 of the routing weight). Rows show 1-6 objects and held-out pairs.}
+  \label{fig:routing}
+\end{figure}
+
+\section{What did not work}
+\label{sec:negative}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{p{0.36\linewidth}p{0.56\linewidth}}
+    \toprule
+    Idea & Outcome \\
+    \midrule
+    Binding-margin loss against hard-negative captions & Neutral: discrimination improved (94\pct{} against 86\pct{}), generation did not ($-1.0$ to $+1.3$ points) \\
+    Guidance away from wrong captions & Harmful: $-4$ to $-14$ points on shapes, worse realism on faces \\
+    Few-step training by self-consistency & Collapsed to blurry images (8\pct{} at 4 steps); fixed by teacher trajectories \\
+    Autoguidance~\cite{karras2024autoguidance} & No gain beyond the plain guidance trade-off ($w=2$: 81.4\pct{} / 17.9 against 81.3\pct{} / 18.3) \\
+    Per-attribute guidance in measured decision windows & Below the plain guidance curve at every setting \\
+    Guidance interval, Heun sampler & At most $+3$ points at equal realism; no gain at equal compute \\
+    Data-anchored early sampling steps & The data posterior collapses to about one image by $t=0.85$, so the network must generalise exactly where attributes are decided \\
+    Resolution-dependent timestep shift (Section~\ref{sec:faces}) & Worse on every measure at $128\times128$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ideas tested and abandoned. Details and further ideas are in \texttt{docs/IDEAS.md}.}
+  \label{tab:negative}
+\end{table}
+
+\section{Limitations}
+
+The ImageNet comparison rests on one training run per model, and Loom's gain is not attributed to its components. All text-conditioned experiments use small models, $64\times64$ or $128\times128$ images, closed vocabularies learned from scratch, and synthetic or attribute-derived captions, so none of them shows that the findings transfer to free-form captions, large models or pretrained text encoders. A small COCO run (Appendix~\ref{app:coco}) only checks that the pipeline trains on real captions. Weft depends on splitting a caption into entities, which is exact on synthetic data but would rely on a parser or a vision-language model for natural captions. The face judge has label noise and is invalid on images outside its training distribution. Rebalancing face data amplifies the demographic composition of small attribute groups, a fairness concern for any use beyond research. CelebA is licensed for non-commercial research, and we release no CelebA images.
+
+\section{Conclusion}
+
+Loom shows that a careful combination of recent ingredients, built from scratch, is a strong and parameter-efficient baseline: 15-22\pct{} lower FID than SiT on ImageNet with 30\pct{} fewer parameters. On controlled benchmarks, the data a model is trained on, and in particular how captions are sampled, matters more for rare combinations than most model or sampler changes we tried. Weft is a simple architectural route to compositional locality learned from text; its first results are promising, especially in run-to-run reliability, but they are preliminary, and the next steps are the pre-registered replication, harder synthetic scenes with relations, and natural captions at larger scale.
+
+\section*{Acknowledgements}
+
+The code, experiments and this report were developed with substantial assistance from Claude (Anthropic), an AI assistant, which wrote much of the code and drafted text under the author's direction. All reported numbers were produced by the released code. Compute: an Apple M4 Max, Google Colab (T4 and A100), and one rented NVIDIA H200 for the ImageNet runs.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{COCO at $64\times64$}
+\label{app:coco}
+
+As a check on real images with free-form captions, we trained a 14.6M-parameter text-conditioned Loom on COCO 2017~\cite{lin2014coco} at $64\times64$ with a word-level vocabulary learned from scratch (about 50 epochs, 46K steps at batch 128). With guidance $w=2$, FID-5K against the 5,000 validation images falls from 58.2 at 11.6K steps to 38.6 at 46.2K steps, and CLIP score (ViT-B/32) rises from 21.9 to 23.2. These numbers are not comparable to published COCO results at $256\times256$ and serve only to show that the model learns from natural captions (Figure~\ref{fig:coco}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{coco64_samples.jpg}
+  \caption{COCO $64\times64$ samples from validation captions (14.6M parameters, 46K steps, $w=2$).}
+  \label{fig:coco}
+\end{figure}
+
+\section{Comparison with Stable Diffusion 1.5}
+\label{app:sd}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{loom_vs_sd15_hats.jpg}
+  \caption{Same prompts, left Loom (12M, $64\times64$) and right Stable Diffusion 1.5 (guidance 7.5, 25 steps, centre-cropped to $64\times64$). Stable Diffusion is far more realistic; on attribute adherence the two are close when graded by eye, although our CelebA-trained judge scores Stable Diffusion much lower (Section~\ref{sec:faces}).}
+  \label{fig:sd}
+\end{figure}
+
+\section{Main hyperparameters}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & ImageNet (S / B) & Faces (Mac / A100) & MultiShape & COCO \\
+    \midrule
+    Width / depth / heads & 384/12/6, 768/12/12 & 256/12/4, 512/12/8 & 256/8/4 & 256/12/4 \\
+    Input & SD-VAE latents $32\times32\times4$ & pixels $64^2$ & pixels $64^2$ & pixels $64^2$ \\
+    Patch & 2 & 4 & 8 & 4 \\
+    Steps / batch & 400K / 256 & 40K, 300K / 128 & 12K / 128 & 46K / 128 \\
+    Learning rate & $10^{-4}$ & $4\times10^{-4}$, $2\times10^{-4}$ & $4\times10^{-4}$ & $4\times10^{-4}$ \\
+    Timesteps & logit-normal$(0,1)$ & logit-normal$(0.4,1)$ & logit-normal$(0.4,1)$ & logit-normal$(0.4,1)$ \\
+    EMA & 0.9999 & 0.9995, 0.9999 & 0.999 & 0.9995 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Main training settings. Full configurations are stored with every result in \texttt{results/}.}
+\end{table}
+
+\end{document}

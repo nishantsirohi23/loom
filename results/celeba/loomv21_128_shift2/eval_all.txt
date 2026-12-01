@@ -1,0 +1,60 @@
+real photos                {"gender": 0.984, "age": 0.89, "expression": 0.928, "hair": 0.727, "glasses": 0.974, "hat": 0.946, "beard": 0.895, "all_facets": 0.636, "hat_when_asked": 0.795, "glasses_when_asked": 0.902, "fd_judge": 0.574}
+no guidance                {"gender": 0.943, "age": 0.758, "expression": 0.911, "hair": 0.456, "glasses": 0.907, "hat": 0.924, "beard": 0.71, "all_facets": 0.358, "hat_when_asked": 0.735, "glasses_when_asked": 0.667, "fd_judge": 22.945}
+cfg w=2                    {"gender": 0.993, "age": 0.827, "expression": 0.978, "hair": 0.665, "glasses": 0.988, "hat": 0.987, "beard": 0.879, "all_facets": 0.632, "hat_when_asked": 0.977, "glasses_when_asked": 0.973, "fd_judge": 32.027}
+cfg w=3                    {"gender": 0.996, "age": 0.871, "expression": 0.994, "hair": 0.759, "glasses": 0.986, "hat": 0.994, "beard": 0.947, "all_facets": 0.741, "hat_when_asked": 0.992, "glasses_when_asked": 0.966, "fd_judge": 37.626}
+cfg w=2, shift 2           {"gender": 0.996, "age": 0.853, "expression": 0.978, "hair": 0.751, "glasses": 0.988, "hat": 0.984, "beard": 0.891, "all_facets": 0.682, "hat_when_asked": 0.966, "glasses_when_asked": 0.973, "fd_judge": 26.606}
+a photo of a young man with a bald head          {"all": 0.891, "gender": 1.0, "age": 0.922, "hair": 0.969}
+a photo of a young woman with gray hair          {"all": 0.0, "gender": 1.0, "age": 0.594, "hair": 0.0}
+a photo of an older woman wearing a hat          {"all": 0.062, "gender": 1.0, "age": 0.062, "hat": 1.0}
+a photo of a man with blond hair                 {"all": 0.625, "gender": 1.0, "hair": 0.625}
+a photo of a woman with glasses                  {"all": 0.984, "gender": 1.0, "glasses": 0.984}
+a photo of a smiling young man with gray hair    {"all": 0.0, "expression": 1.0, "gender": 1.0, "age": 0.0, "hair": 0.547}
+a photo of a young man with a bald head          {"all": 0.859, "gender": 1.0, "age": 0.875, "hair": 0.984}
+a photo of a young woman with gray hair          {"all": 0.0, "gender": 1.0, "age": 0.375, "hair": 0.016}
+a photo of an older woman wearing a hat          {"all": 0.109, "gender": 1.0, "age": 0.109, "hat": 1.0}
+a photo of a man with blond hair                 {"all": 0.688, "gender": 1.0, "hair": 0.688}
+a photo of a woman with glasses                  {"all": 0.984, "gender": 1.0, "glasses": 0.984}
+a photo of a smiling young man with gray hair    {"all": 0.0, "expression": 1.0, "gender": 1.0, "age": 0.0, "hair": 0.719}
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.006,
+  "model glasses rate": 0.04,
+  "hat rate gap (model - data)": -0.028025976973076,
+  "glasses rate gap (model - data)": -0.05128216900701611
+ },
+ "w=3": {
+  "model hat rate": 0.012,
+  "model glasses rate": 0.081,
+  "hat rate gap (model - data)": -0.022025976973075997,
+  "glasses rate gap (model - data)": -0.010282169007016116
+ }
+}
+=== baseline: unshifted run at step 16000
+real photos                {"gender": 0.984, "age": 0.89, "expression": 0.928, "hair": 0.727, "glasses": 0.974, "hat": 0.946, "beard": 0.895, "all_facets": 0.636, "hat_when_asked": 0.795, "glasses_when_asked": 0.902, "fd_judge": 0.574}
+no guidance                {"gender": 0.962, "age": 0.83, "expression": 0.902, "hair": 0.488, "glasses": 0.921, "hat": 0.92, "beard": 0.745, "all_facets": 0.406, "hat_when_asked": 0.72, "glasses_when_asked": 0.754, "fd_judge": 13.912}
+cfg w=2                    {"gender": 0.995, "age": 0.911, "expression": 0.988, "hair": 0.789, "glasses": 0.978, "hat": 0.984, "beard": 0.902, "all_facets": 0.752, "hat_when_asked": 0.97, "glasses_when_asked": 0.985, "fd_judge": 24.272}
+cfg w=3                    {"gender": 0.998, "age": 0.945, "expression": 0.996, "hair": 0.859, "glasses": 0.974, "hat": 0.99, "beard": 0.922, "all_facets": 0.817, "hat_when_asked": 0.992, "glasses_when_asked": 0.977, "fd_judge": 30.726}
+a photo of a young man with a bald head          {"all": 0.859, "gender": 1.0, "age": 0.875, "hair": 0.984}
+a photo of a young woman with gray hair          {"all": 0.0, "gender": 1.0, "age": 0.0, "hair": 0.469}
+a photo of an older woman wearing a hat          {"all": 0.531, "gender": 1.0, "age": 0.531, "hat": 1.0}
+a photo of a man with blond hair                 {"all": 0.594, "gender": 1.0, "hair": 0.594}
+a photo of a woman with glasses                  {"all": 0.984, "gender": 1.0, "glasses": 0.984}
+a photo of a smiling young man with gray hair    {"all": 0.0, "expression": 1.0, "gender": 1.0, "age": 0.0, "hair": 0.797}
+{
+ "data hat rate": 0.034025976973076,
+ "data glasses rate": 0.09128216900701612,
+ "w=1": {
+  "model hat rate": 0.006,
+  "model glasses rate": 0.045,
+  "hat rate gap (model - data)": -0.028025976973076,
+  "glasses rate gap (model - data)": -0.046282169007016115
+ },
+ "w=3": {
+  "model hat rate": 0.011,
+  "model glasses rate": 0.113,
+  "hat rate gap (model - data)": -0.023025976973076,
+  "glasses rate gap (model - data)": 0.02171783099298388
+ }
+}

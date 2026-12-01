@@ -1,0 +1,60 @@
+{
+  "ckpt": "runs/loomv21_128/ckpt.pt",
+  "step": 40000,
+  "seeds": 2,
+  "n_prompts": 500,
+  "results": {
+    "real test photos (ceiling)": {
+      "gender": 0.984,
+      "age": 0.89,
+      "expression": 0.928,
+      "hair": 0.7269076305220884,
+      "glasses": 0.974,
+      "hat": 0.946,
+      "beard": 0.894927536231884,
+      "all_facets": 0.636,
+      "hat_when_asked": 0.7954545454545454,
+      "glasses_when_asked": 0.9015151515151515,
+      "fd_judge": 0.5737163740858477
+    },
+    "no guidance": {
+      "gender": 0.965,
+      "age": 0.858,
+      "expression": 0.915,
+      "hair": 0.6124497991967872,
+      "glasses": 0.94,
+      "hat": 0.924,
+      "beard": 0.7807971014492754,
+      "all_facets": 0.493,
+      "hat_when_asked": 0.7196969696969697,
+      "glasses_when_asked": 0.8106060606060606,
+      "fd_judge": 12.440007134809775
+    },
+    "cfg w=2": {
+      "gender": 0.995,
+      "age": 0.9410000000000001,
+      "expression": 0.99,
+      "hair": 0.8734939759036144,
+      "glasses": 0.991,
+      "hat": 0.991,
+      "beard": 0.9384057971014492,
+      "all_facets": 0.832,
+      "hat_when_asked": 0.9734848484848485,
+      "glasses_when_asked": 0.9924242424242424,
+      "fd_judge": 21.754846112047403
+    },
+    "cfg w=3": {
+      "gender": 0.995,
+      "age": 0.958,
+      "expression": 0.994,
+      "hair": 0.9216867469879518,
+      "glasses": 0.992,
+      "hat": 0.997,
+      "beard": 0.967391304347826,
+      "all_facets": 0.893,
+      "hat_when_asked": 0.9962121212121212,
+      "glasses_when_asked": 0.9848484848484849,
+      "fd_judge": 27.334485422205034
+    }
+  }
+}

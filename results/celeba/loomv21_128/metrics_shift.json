@@ -1,0 +1,73 @@
+{
+  "ckpt": "runs/loomv21_128/ckpt.pt",
+  "step": 40000,
+  "seeds": 2,
+  "n_prompts": 500,
+  "results": {
+    "real test photos (ceiling)": {
+      "gender": 0.984,
+      "age": 0.89,
+      "expression": 0.928,
+      "hair": 0.7269076305220884,
+      "glasses": 0.974,
+      "hat": 0.946,
+      "beard": 0.894927536231884,
+      "all_facets": 0.636,
+      "hat_when_asked": 0.7954545454545454,
+      "glasses_when_asked": 0.9015151515151515,
+      "fd_judge": 0.5737163740858477
+    },
+    "no guidance, shift 2": {
+      "gender": 0.967,
+      "age": 0.847,
+      "expression": 0.913,
+      "hair": 0.5983935742971888,
+      "glasses": 0.937,
+      "hat": 0.92,
+      "beard": 0.7753623188405797,
+      "all_facets": 0.473,
+      "hat_when_asked": 0.7159090909090909,
+      "glasses_when_asked": 0.803030303030303,
+      "fd_judge": 12.641193737867809
+    },
+    "cfg w=2, shift 1.5": {
+      "gender": 0.994,
+      "age": 0.939,
+      "expression": 0.988,
+      "hair": 0.8594377510040161,
+      "glasses": 0.988,
+      "hat": 0.993,
+      "beard": 0.9402173913043479,
+      "all_facets": 0.825,
+      "hat_when_asked": 0.9810606060606061,
+      "glasses_when_asked": 0.9886363636363636,
+      "fd_judge": 21.509463564873755
+    },
+    "cfg w=2, shift 2": {
+      "gender": 0.993,
+      "age": 0.933,
+      "expression": 0.989,
+      "hair": 0.8714859437751004,
+      "glasses": 0.988,
+      "hat": 0.992,
+      "beard": 0.9384057971014492,
+      "all_facets": 0.825,
+      "hat_when_asked": 0.9772727272727273,
+      "glasses_when_asked": 0.9848484848484849,
+      "fd_judge": 21.69959713486068
+    },
+    "cfg w=3, shift 2": {
+      "gender": 0.997,
+      "age": 0.955,
+      "expression": 0.993,
+      "hair": 0.9076305220883534,
+      "glasses": 0.987,
+      "hat": 0.995,
+      "beard": 0.9619565217391304,
+      "all_facets": 0.875,
+      "hat_when_asked": 0.9886363636363636,
+      "glasses_when_asked": 0.9810606060606061,
+      "fd_judge": 27.27540498396715
+    }
+  }
+}

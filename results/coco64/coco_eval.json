@@ -1,0 +1,46 @@
+{
+  "step11552_w2": {
+    "ckpt": "runs/coco64/ckpt_step11552.pt",
+    "step": 11552,
+    "w": 2.0,
+    "n": 5000,
+    "sample_steps": 50,
+    "fid": 58.23950787441089,
+    "clip_score": 21.86400032043457,
+    "minutes_sampling": 11.116680665810902,
+    "minutes_total": 11.493428083260854
+  },
+  "step23103_w2": {
+    "ckpt": "runs/coco64/ckpt_step23103.pt",
+    "step": 23103,
+    "w": 2.0,
+    "n": 5000,
+    "sample_steps": 50,
+    "fid": 45.895998749424734,
+    "clip_score": 22.68366813659668,
+    "minutes_sampling": 11.118074663480122,
+    "minutes_total": 11.487160464127859
+  },
+  "step34655_w2": {
+    "ckpt": "runs/coco64/ckpt_step34655.pt",
+    "step": 34655,
+    "w": 2.0,
+    "n": 5000,
+    "sample_steps": 50,
+    "fid": 39.957906240058946,
+    "clip_score": 23.072450637817383,
+    "minutes_sampling": 10.995173597335816,
+    "minutes_total": 11.361288583278656
+  },
+  "step46206_w2": {
+    "ckpt": "runs/coco64/ckpt.pt",
+    "step": 46206,
+    "w": 2.0,
+    "n": 5000,
+    "sample_steps": 50,
+    "fid": 38.55382285499019,
+    "clip_score": 23.175073623657227,
+    "minutes_sampling": 10.962717084089915,
+    "minutes_total": 11.331505167484284
+  }
+}

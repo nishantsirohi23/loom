@@ -1,0 +1,5 @@
+ImageNet 256, class-conditional, 400K steps, batch 256, no guidance, FID-50K (ADM evaluator)
+Published reference: SiT-S/2 at 400K, SDE 250 steps: FID 57.6
+sit_sde250: Inception Score: 24.284198760986328 FID: 58.85494615136031 sFID: 9.531295292850132 Precision: 0.40214 Recall: 0.6019 
+loom_sde250: Inception Score: 28.073978424072266 FID: 49.84750085920143 sFID: 8.415099502450744 Precision: 0.44486 Recall: 0.6171 
+loom_ode50: Inception Score: 27.370452880859375 FID: 52.26719951858854 sFID: 8.553117359065936 Precision: 0.44878 Recall: 0.6037 

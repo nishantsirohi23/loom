@@ -1,0 +1,19 @@
+# data, checkpoints and generated samples are not part of the repository
+data/
+runs/
+samples/
+latents/
+*.pt
+*.npy
+*.npz
+*.parquet
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
